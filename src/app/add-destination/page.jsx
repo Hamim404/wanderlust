@@ -1,4 +1,5 @@
 "use client";
+import { setNewDestination } from "@/lib/actions";
 import {
   Button,
   FieldError,
@@ -15,7 +16,7 @@ const handleSubmit = (e) => {
   e.preventDefault();
   const formData = new FormData(e.currentTarget);
   const newDestination = Object.fromEntries(formData.entries());
-  console.log(newDestination, formData);
+  setNewDestination(newDestination);
 };
 
 const AddDestinationPage = () => {
