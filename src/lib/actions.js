@@ -34,6 +34,19 @@ export const setNewDestination = async (destinationData) => {
   return data;
 };
 
+export const setNewBooking = async (bookData) => {
+  const newBook = bookData;
+  const res = await fetch("http://localhost:5000/booking", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newBook),
+  });
+  const data = await res.json();
+  if (data.insertedId) {
+    alert("Successfully Added");
+  }
+  return data;
+};
 export const deleteDestination = async (id) => {
   const res = await fetch(`http://localhost:5000/destinations/${id}`, {
     method: "DELETE",
