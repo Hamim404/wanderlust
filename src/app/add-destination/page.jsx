@@ -1,46 +1,89 @@
 "use client";
-import { setNewDestination } from "@/lib/actions";
+
+import React, { useState } from "react";
 import {
   Button,
   FieldError,
   Input,
   Label,
   ListBox,
+  Select,
   TextArea,
   TextField,
-  Select,
 } from "@heroui/react";
-import React from "react";
+import { setNewDestination } from "@/lib/actions";
 
-const handleSubmit = (e) => {
-  e.preventDefault();
-  const formData = new FormData(e.currentTarget);
-  const newDestination = Object.fromEntries(formData.entries());
-  setNewDestination(newDestination);
-};
+const CATEGORIES = [
+  "Beach",
+  "Mountain",
+  "City",
+  "Adventure",
+  "Cultural",
+  "Luxury",
+];
+
+const fieldClass = "rounded-none border-neutral-200 focus:border-[#1a9bc4]";
 
 const AddDestinationPage = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const newDestination = Object.fromEntries(formData.entries());
+
+    setIsSubmitting(true);
+    try {
+      await setNewDestination(newDestination);
+      form.reset();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div>
-      <form onSubmit={handleSubmit} className="p-10 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <section className="mx-auto w-full max-w-4xl px-4 pb-20 pt-10 sm:px-6">
+      <div className="border-b border-neutral-200 pb-5">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#1a9bc4]">
+          Admin Dashboard
+        </p>
+        <h1 className="mt-1 text-3xl font-light tracking-tight text-neutral-950 sm:text-4xl">
+          Add New Destination
+        </h1>
+        <p className="mt-1.5 text-sm text-neutral-600">
+          Create a travel package with pricing, duration, and departure details.
+        </p>
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 space-y-8 border border-neutral-100 bg-white p-6 shadow-sm sm:p-8"
+      >
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {/* Destination Name */}
           <div className="md:col-span-2">
             <TextField name="destinationName" isRequired>
-              <Label>Destination Name</Label>
-              <Input placeholder="Bali Paradise" className="rounded-2xl" />
+              <Label className="text-xs font-medium tracking-wide text-neutral-800">
+                Destination Name
+              </Label>
+              <Input placeholder="Bali Paradise" className={fieldClass} />
               <FieldError />
             </TextField>
           </div>
 
           {/* Country */}
           <TextField name="country" isRequired>
-            <Label>Country</Label>
-            <Input placeholder="Indonesia" className="rounded-2xl" />
+            <Label className="text-xs font-medium tracking-wide text-neutral-800">
+              Country
+            </Label>
+            <Input placeholder="Indonesia" className={fieldClass} />
             <FieldError />
           </TextField>
 
-          {/* Category - Updated Select Component */}
+          {/* Category */}
           <div>
             <Select
               name="category"
@@ -48,37 +91,21 @@ const AddDestinationPage = () => {
               className="w-full"
               placeholder="Select category"
             >
-              <Label>Category</Label>
-              <Select.Trigger className="rounded-2xl">
+              <Label className="text-xs font-medium tracking-wide text-neutral-800">
+                Category
+              </Label>
+              <Select.Trigger className={fieldClass}>
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
               <Select.Popover>
                 <ListBox>
-                  <ListBox.Item id="Beach" textValue="Beach">
-                    Beach
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  <ListBox.Item id="Mountain" textValue="Mountain">
-                    Mountain
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  <ListBox.Item id="City" textValue="City">
-                    City
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  <ListBox.Item id="Adventure" textValue="Adventure">
-                    Adventure
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  <ListBox.Item id="Cultural" textValue="Cultural">
-                    Cultural
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  <ListBox.Item id="Luxury" textValue="Luxury">
-                    Luxury
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
+                  {CATEGORIES.map((item) => (
+                    <ListBox.Item key={item} id={item} textValue={item}>
+                      {item}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
                 </ListBox>
               </Select.Popover>
             </Select>
@@ -86,35 +113,43 @@ const AddDestinationPage = () => {
 
           {/* Price */}
           <TextField name="price" type="number" isRequired>
-            <Label>Price (USD)</Label>
-            <Input type="number" placeholder="1299" className="rounded-2xl" />
+            <Label className="text-xs font-medium tracking-wide text-neutral-800">
+              Price (USD)
+            </Label>
+            <Input type="number" placeholder="1299" className={fieldClass} />
             <FieldError />
           </TextField>
 
           {/* Duration */}
           <TextField name="duration" isRequired>
-            <Label>Duration</Label>
-            <Input placeholder="7 Days / 6 Nights" className="rounded-2xl" />
+            <Label className="text-xs font-medium tracking-wide text-neutral-800">
+              Duration
+            </Label>
+            <Input placeholder="7 Days / 6 Nights" className={fieldClass} />
             <FieldError />
           </TextField>
 
           {/* Departure Date */}
           <div className="md:col-span-2">
             <TextField name="departureDate" type="date" isRequired>
-              <Label>Departure Date</Label>
-              <Input type="date" className="rounded-2xl" />
+              <Label className="text-xs font-medium tracking-wide text-neutral-800">
+                Departure Date
+              </Label>
+              <Input type="date" className={fieldClass} />
               <FieldError />
             </TextField>
           </div>
 
-          {/* Image URL - Removed preview */}
+          {/* Image URL */}
           <div className="md:col-span-2">
             <TextField name="imageUrl" isRequired>
-              <Label>Image URL</Label>
+              <Label className="text-xs font-medium tracking-wide text-neutral-800">
+                Image URL
+              </Label>
               <Input
                 type="url"
                 placeholder="https://example.com/bali-paradise.jpg"
-                className="rounded-2xl"
+                className={fieldClass}
               />
               <FieldError />
             </TextField>
@@ -123,27 +158,27 @@ const AddDestinationPage = () => {
           {/* Description */}
           <div className="md:col-span-2">
             <TextField name="description" isRequired>
-              <Label>Description</Label>
+              <Label className="text-xs font-medium tracking-wide text-neutral-800">
+                Description
+              </Label>
               <TextArea
                 placeholder="Describe the travel experience..."
-                className="rounded-3xl"
+                className={fieldClass}
               />
               <FieldError />
             </TextField>
           </div>
         </div>
 
-        {/* Buttons */}
-
         <Button
           type="submit"
-          variant="outline"
-          className=" rounded-none w-full bg-cyan-500 text-white"
+          isPending={isSubmitting}
+          className="h-11 w-full rounded-none bg-[#1a9bc4] text-xs uppercase tracking-wider text-white"
         >
           Add Destination
         </Button>
       </form>
-    </div>
+    </section>
   );
 };
 
