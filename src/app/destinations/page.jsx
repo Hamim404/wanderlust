@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import NextLink from "next/link";
 import { getAllDestinations } from "@/lib/actions";
+import Loading from "@/app/loading";
 
 const priceRanges = [
   { value: "all", label: "All prices", test: () => true },
@@ -180,7 +181,8 @@ export default function DestinationsPage() {
     const range = priceRanges.find((r) => r.value === price);
     const filtered = destinations.filter(
       (d) =>
-        (category === "All" || d.category === category) && range.test(d.price),
+        (category === "All" || d.category === category) &&
+        range.test(Number(d.price)),
     );
     const sorted = [...filtered];
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
@@ -193,6 +195,9 @@ export default function DestinationsPage() {
     setPrice("all");
     setSort("featured");
   };
+
+  // Show the themed loader while fetching (must stay below all hooks)
+  if (status === "loading") return <Loading />;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6">
@@ -228,12 +233,6 @@ export default function DestinationsPage() {
           options={sortOptions}
         />
       </div>
-
-      {status === "loading" && (
-        <p className="mt-6 text-[13px] text-neutral-600">
-          Loading destinations…
-        </p>
-      )}
 
       {status === "error" && (
         <div className="mt-6 text-sm text-neutral-700">

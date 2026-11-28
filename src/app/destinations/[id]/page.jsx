@@ -12,6 +12,7 @@ import {
   deleteDestination,
 } from "@/lib/actions";
 import BookingForm from "@/components/BookingForm";
+import Loading from "@/app/loading";
 
 const categories = [
   "Beach",
@@ -25,52 +26,12 @@ const categories = [
 const fieldClass =
   "w-full border border-neutral-300 bg-white px-3 py-2 text-sm text-black outline-none focus-visible:ring-2 focus-visible:ring-[#1a9bc4]";
 
-const CheckIcon = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
-
-const ArrowIcon = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
-// "2027-01-15" -> "01/15/2027"
-const perks = [
-  "Free cancellation up to 7 days",
-  "Travel insurance included",
-  "24/7 customer support",
-];
-
 export default function DestinationDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | error | notfound | ready
   const [imgFailed, setImgFailed] = useState(false);
-  const [travelers, setTravelers] = useState(1);
 
   // edit modal
   const editModal = useOverlayState();
@@ -138,6 +99,8 @@ export default function DestinationDetailsPage() {
     }
   };
 
+  // Show the themed loader while fetching (must stay below all hooks)
+  if (status === "loading") return <Loading />;
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6">
       <NextLink
@@ -147,9 +110,6 @@ export default function DestinationDetailsPage() {
         ← All destinations
       </NextLink>
 
-      {status === "loading" && (
-        <p className="mt-6 text-sm text-neutral-600">Loading…</p>
-      )}
       {status === "error" && (
         <p className="mt-6 text-sm text-neutral-700">
           Couldn’t load this destination. Is the API running?
@@ -223,7 +183,7 @@ export default function DestinationDetailsPage() {
             </div>
 
             {/* Right: booking card */}
-            <BookingForm item={item} id={id}></BookingForm>
+            <BookingForm item={item} id={id} />
           </div>
 
           {/* Edit modal */}

@@ -64,6 +64,7 @@ export default function BookingForm({ item, id }) {
     const booking = Object.fromEntries(formData.entries());
     const newBook = {
       userId: user.id,
+      imageUrl: item.imageUrl,
       userName: user.name,
       ...booking,
     };

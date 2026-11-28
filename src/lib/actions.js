@@ -9,6 +9,11 @@ export const getDestinationById = async (id) => {
   const data = await res.json();
   return data;
 };
+export const getBookById = async (userId) => {
+  const res = await fetch(`http://localhost:5000/booking/${userId}`);
+  const data = await res.json();
+  return data;
+};
 
 export const updateDestination = async (id, updatedData) => {
   const res = await fetch(`http://localhost:5000/destinations/${id}`, {
@@ -33,6 +38,13 @@ export const setNewDestination = async (destinationData) => {
   }
   return data;
 };
+export const deleteDestination = async (id) => {
+  const res = await fetch(`http://localhost:5000/destinations/${id}`, {
+    method: "DELETE",
+  });
+  const data = await res.json();
+  return data;
+};
 
 export const setNewBooking = async (bookData) => {
   const newBook = bookData;
@@ -47,8 +59,8 @@ export const setNewBooking = async (bookData) => {
   }
   return data;
 };
-export const deleteDestination = async (id) => {
-  const res = await fetch(`http://localhost:5000/destinations/${id}`, {
+export const deleteBooking = async (id) => {
+  const res = await fetch(`http://localhost:5000/booking/${id}`, {
     method: "DELETE",
   });
   const data = await res.json();
