@@ -4,6 +4,7 @@
 // Usage in the details page:  <BookingForm item={item} id={id} />
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button, DateField, Label } from "@heroui/react";
 import { parseDate } from "@internationalized/date";
 import { useSession } from "@/lib/auth-client";
@@ -51,32 +52,66 @@ const stepperClass =
   "flex h-8 w-8 items-center justify-center border border-neutral-300 text-neutral-700 hover:border-[#1a9bc4] hover:text-[#1a9bc4] disabled:opacity-40 disabled:hover:border-neutral-300 disabled:hover:text-neutral-700";
 
 export default function BookingForm({ item, id }) {
+  const router = useRouter();
+
+  // On a page refresh the session loads AFTER the first render:
+  // `session` is empty and isPending is true. Never read session.user.id directly.
+  const { data: session, isPending } = useSession();
+  const user = session?.user;
+
   const [travelers, setTravelers] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   const price = Number(item.price) || 0;
   const total = price * travelers;
 
-  const { data } = useSession();
-  const user = data?.user;
-  const handleBook = (e) => {
+  const handleBook = async (e) => {
     e.preventDefault();
+    setError("");
+
+    if (isPending) return;
+    if (!user?.id) {
+      router.push("/login");
+      return;
+    }
 
     const formData = new FormData(e.currentTarget);
-    const booking = Object.fromEntries(formData.entries());
-    const newBook = {
-      userId: user.id,
+    const booking = {
+      ...Object.fromEntries(formData.entries()), // destinationId, destinationName, departureDate...
+      travelers: Number(travelers),
+      pricePerPerson: price,
+      totalPrice: total,
       imageUrl: item.imageUrl,
+      status: "pending",
+      userId: user.id,
       userName: user.name,
-      ...booking,
+      userEmail: user.email,
     };
-    // { destinationId, destinationName, departureDate: "2027-01-15",
-    //   travelers: "2", pricePerPerson: "1299", totalPrice: "2598" }
 
-    setNewBooking(newBook);
-
-    // TODO: send it to your API, then go to a confirmation page, e.g.
-    // await createBooking(booking);
-    // router.push("/bookings");
+    setSubmitting(true);
+    try {
+      const data = await setNewBooking(booking);
+      if (data?.insertedId) {
+        alert("Successfully Added");
+        router.push("/bookings");
+      } else {
+        setError("Couldn’t complete your booking. Please try again.");
+        setSubmitting(false);
+      }
+    } catch {
+      setError("Couldn’t complete your booking. Please try again.");
+      setSubmitting(false);
+    }
   };
+
+  const buttonLabel = isPending
+    ? "Checking your account…"
+    : !user
+      ? "Sign in to book"
+      : submitting
+        ? "Booking…"
+        : "Book Now";
 
   return (
     <aside className="bg-white p-6 shadow-md ring-1 ring-black/5 lg:sticky lg:top-24">
@@ -85,16 +120,12 @@ export default function BookingForm({ item, id }) {
       <p className="mt-2 text-sm text-neutral-700">per person</p>
 
       <form onSubmit={handleBook} className="mt-6">
-        {/* Values that aren't edited directly, so they still come through in FormData */}
         <input type="hidden" name="destinationId" value={id} />
         <input
           type="hidden"
           name="destinationName"
           value={item.destinationName}
         />
-        <input type="hidden" name="pricePerPerson" value={price} />
-        <input type="hidden" name="travelers" value={travelers} />
-        <input type="hidden" name="totalPrice" value={total} />
 
         <DateField
           name="departureDate"
@@ -153,12 +184,19 @@ export default function BookingForm({ item, id }) {
           </span>
         </div>
 
+        {error && (
+          <p className="mt-3 text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        )}
+
         <Button
           type="submit"
+          isDisabled={isPending || submitting}
           className="mt-5 h-12 w-full gap-2 rounded-none bg-[#1a9bc4] text-sm text-white"
         >
-          Book Now
-          <ArrowIcon className="h-4 w-4" />
+          {buttonLabel}
+          {!isPending && !submitting && <ArrowIcon className="h-4 w-4" />}
         </Button>
       </form>
 

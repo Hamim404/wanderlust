@@ -27,22 +27,26 @@ const fieldClass = "rounded-none border-neutral-200 focus:border-[#1a9bc4]";
 const AddDestinationPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const newDestination = Object.fromEntries(formData.entries());
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const formData = new FormData(form);
+  const newDestination = Object.fromEntries(formData.entries());
 
-    setIsSubmitting(true);
-    try {
-      await setNewDestination(newDestination);
+  setIsSubmitting(true);
+  try {
+    const data = await setNewDestination(newDestination);
+    if (data?.insertedId) {
+      alert("Successfully Added");
       form.reset();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsSubmitting(false);
     }
-  };
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-20 pt-10 sm:px-6">
