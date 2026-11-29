@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Wanderlust
 
-## Getting Started
+A travel booking web app where visitors can browse curated destinations, book trips, and manage their bookings. Admins can add, edit and delete destinations.
 
-First, run the development server:
+**Live demo:** https://wanderlust-eight-henna.vercel.app/
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Features
+
+- **Home page** with a hero section, featured destinations carousel, "Why choose us" section, traveler testimonials and a call to action
+- **Browse destinations** with category, price range and sort filters
+- **Destination details** page with a booking card (departure date, number of travelers, live total price)
+- **Authentication** with email and password (Better Auth)
+- **My Bookings** page: view your bookings and cancel them
+- **Admin tools:** add a destination, edit it in a modal, or delete it with a confirmation
+- Themed **loading**, **error** and **404** pages
+- Responsive layout for mobile, tablet and desktop
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Frontend | [Next.js](https://nextjs.org/) (App Router), React |
+| UI | [HeroUI v3](https://www.heroui.com/), [Tailwind CSS](https://tailwindcss.com/) |
+| Authentication | [Better Auth](https://www.better-auth.com/) |
+| Backend API | Node.js, Express |
+| Database | MongoDB (Atlas) |
+| Hosting | Vercel |
+
+## Pages
+
+| Route | Description |
+| --- | --- |
+| `/` | Home page |
+| `/destinations` | All destinations with filters |
+| `/destinations/[id]` | Destination details, booking, edit and delete |
+| `/bookings` | The signed-in user's bookings |
+| `/add-destination` | Admin: add a new destination |
+| `/auth/signup` | Create an account |
+| `/auth/signin` | Sign in |
+
+### Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/destinations` | List all destinations |
+| GET | `/destinations/:id` | Get one destination (requires a token) |
+| POST | `/destinations` | Add a destination |
+| PATCH | `/destinations/:id` | Update a destination |
+| DELETE | `/destinations/:id` | Delete a destination |
+| GET | `/booking` | List all bookings |
+| POST | `/booking` | Create a booking |
+| GET | `/booking/:userId` | List a user's bookings |
+| DELETE | `/booking/:bookId` | Cancel a booking |
+
+### Data shapes
+
+**Destination**
+
+```json
+{
+  "destinationName": "Bali Paradise",
+  "country": "Indonesia",
+  "category": "Beach",
+  "price": "1299",
+  "duration": "7",
+  "departureDate": "2027-01-15",
+  "imageUrl": "https://...",
+  "description": "..."
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Booking**
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```json
+{
+  "userId": "...",
+  "userName": "...",
+  "destinationId": "...",
+  "destinationName": "Bali Paradise",
+  "imageUrl": "https://...",
+  "departureDate": "2027-01-15",
+  "travelers": 2,
+  "pricePerPerson": 1299,
+  "totalPrice": 2598,
+  "status": "pending"
+}
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Categories used in the app: `Beach`, `Mountain`, `City`, `Adventure`, `Cultural`, `Luxury`.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+Both the Next.js app and the Express API deploy to [Vercel](https://vercel.com/).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push the code to GitHub and import each project at https://vercel.com/new.
+2. Add the environment variables above in each project's settings.
+3. In MongoDB Atlas, allow network access from anywhere (`0.0.0.0/0`), because Vercel's IP addresses change.
+4. Update `BETTER_AUTH_URL`, `NEXT_PUBLIC_API_URL`, `JWKS_URL` and `CLIENT_URL` to the deployed URLs.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The Express app exports `app` as the default export, so Vercel runs it as a serverless function without extra configuration.
 
-## Deploy on Vercel
+## Roadmap
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [ ] Protect create, update and delete routes with token checks (and an admin role)
+- [ ] Verify that a booking belongs to the signed-in user on the server
+- [ ] Google sign-in
+- [ ] Search on the home page connected to the destinations filters
+- [ ] Ratings and reviews for destinations
+- [ ] Payment integration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+This project is for learning and portfolio purposes. Add a license of your choice (for example MIT) before reusing it.
