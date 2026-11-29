@@ -20,7 +20,7 @@ export const auth = betterAuth({
     trustedOrigins: [
       "http://localhost:3000",
       "https://vercel.app",
-      "https://wanderlust-hamim404.vercel.app",
+      "https://wanderlust-eight-henna.vercel.app",
     ],
   },
   session: {
